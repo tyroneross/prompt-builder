@@ -16,6 +16,9 @@
  *   node evals/run-evals.mjs --dry           # print invoking prompts, don't call claude
  *
  * Requires: `claude` CLI on PATH.
+ *
+ * The runner passes `--plugin-dir <repo root>` so cases exercise this checkout's skill,
+ * not a previously installed copy of the plugin.
  */
 
 import { readFileSync, existsSync } from "node:fs";
@@ -25,6 +28,7 @@ import { spawnSync } from "node:child_process";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EVALS_PATH = resolve(__dirname, "evals.json");
+const PLUGIN_ROOT = resolve(__dirname, "..");
 
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes("--dry");
@@ -44,7 +48,7 @@ if (cases.length === 0) {
 function buildInvokingPrompt(caseObj) {
   const inputs = caseObj.inputs;
   const lines = [
-    "Use the `prompt-builder` skill from the `prompt-builder` plugin.",
+    "Use the `prompt-builder:prompt-builder` skill (the plugin-scoped one; a user-level skill with the same short name may also exist).",
     "Follow `references/caller-contract.md` — return the strict machine output (CONFIG / DIAGNOSIS / OPTIMIZED_PROMPT / ASSUMPTIONS / RISK_NOTES / TEMPERATURE_HINT / KEY_CHANGES / REGRESSION_NOTES).",
     "",
     "Inputs:",
@@ -62,7 +66,7 @@ function buildInvokingPrompt(caseObj) {
 
 /** Run `claude -p <prompt>`, return stdout. */
 function invokeClaude(prompt) {
-  const r = spawnSync("claude", ["-p", prompt], {
+  const r = spawnSync("claude", ["-p", "--plugin-dir", PLUGIN_ROOT, prompt], {
     encoding: "utf8",
     maxBuffer: 10 * 1024 * 1024,
   });

@@ -189,7 +189,7 @@ RISK_NOTES:
 - LLM judges are known to correlate imperfectly with human preference. Before trusting this judge in production, run it against a human-labeled gold set of ~100 items and check inter-rater correlation (target: Spearman ρ > 0.6).
 - Length bias is the hardest bias to fully eliminate in LLM judges — even with explicit instruction, judges still reward longer outputs by ~0.2 points on average. Consider a length-normalized variant if sensitivity is critical.
 - The "prefer the lower score when torn" rule introduces slight downward drift, which is intentional for calibration but should be monitored. If the mean overall score drops below ~2.5 on a known-good corpus, loosen the rule.
-- Self-consistency: run the same item twice with temperature 0.0; if scores differ by more than 0.5 overall, flag the rubric for sharper anchors.
+- Self-consistency: run the same item twice (at temperature 0.0 where the runtime accepts sampling parameters; current hosted reasoning models reject or ignore them, see references/current-models.md §4); if scores differ by more than 0.5 overall, flag the rubric for sharper anchors.
 
 TEMPERATURE_HINT: 0.0
 

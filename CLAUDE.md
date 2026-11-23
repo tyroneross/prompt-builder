@@ -14,7 +14,8 @@ prompt-builder/
 │   │   ├── deployment-modules.md       # Per-deployment rules
 │   │   ├── tier-calibration.md         # T1/T2/T3 tables per 6-Part
 │   │   ├── type-rules.md               # Rules A–H per function type
-│   │   └── scoring.md                  # 5-dim rubric, iteration, regression rules
+│   │   ├── scoring.md                  # 5-dim rubric, iteration, regression rules
+│   │   └── current-models.md           # DATED: example models + vendor API controls. The only file that names models.
 │   └── examples/                        # Worked examples. Add one per new deployment type.
 ├── commands/                            # Thin slash-command wrappers (/prompt-builder:*)
 ├── evals/
@@ -45,6 +46,13 @@ prompt-builder/
   ```bash
   node evals/run-evals.mjs --dry
   ```
+
+## When models or vendor APIs change
+
+Edit only `references/current-models.md`: refresh the tables, cite the doc URL for each
+change, and bump the `(as of YYYY-MM-DD)` date in its heading. Every other file describes
+tiers by capability. `python3 scripts/test_current_models.py` fails if a model name leaks
+elsewhere.
 
 ## When adding a new deployment type
 

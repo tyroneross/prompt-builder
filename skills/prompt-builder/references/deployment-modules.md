@@ -54,6 +54,10 @@ Builds prompts for three pipeline stages. Each stage has its own format requirem
   - Cite passage IDs for every claim
   - Flag conflicts between passages
   - Refuse to answer beyond source content
+  - Layout: passages first, each in its own tagged block with source metadata
+    (`<document index="n"><source>…</source><document_content>…</document_content></document>`),
+    then the question and instructions last. For long sources, ask the model to quote the
+    relevant passages before answering. Source: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 
 **Tier calibration for all stages**:
 - T1: Single prompt per stage. Model handles edge cases.
@@ -74,7 +78,23 @@ Builds prompts with state management and tool orchestration.
 | TOOL REGISTRY | Name, description, input/output schema per tool |
 | TRANSITION RULES | "When [condition], use [tool] with [parameters]" |
 | TERMINATION | "Stop when [condition]. Return [final output schema]." |
-| FAILURE HANDLING | "If [tool] fails: retry once → still fails → [escalation]" |
+| FAILURE HANDLING | "If [tool] fails: retry once → still fails → [escalation]". On a non-transient error, change strategy or arguments rather than repeating the same call. |
+| ACTION POSTURE | Say whether the agent should act or only recommend; current models take "suggest changes" literally and only suggest. Separate low-risk reads from state-changing writes, and require confirmation before hard-to-reverse or shared-system actions. |
+| CONTEXT LIMITS | If the harness compacts context or persists state to files, say so, so the agent does not stop early near its context limit. Track structured state (tests, task status) in JSON, free-form progress in notes, checkpoints in git. |
+
+**Current-model notes** (sources: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices ,
+https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5 ,
+https://aistudio.google.com/docs/prompting-strategies):
+- Independent tool calls run in parallel by default; add an explicit sequencing rule only
+  where calls depend on each other.
+- Tools that under-triggered on older models now trigger readily: replace "If in doubt,
+  use [tool]" and shouted "MUST use" rules with "Use [tool] when [condition]".
+- Give search-capable agents the current date; render it once per conversation so the
+  cached prefix stays stable.
+- On small/fast models with long agent prompts at low effort, add an explicit "keep
+  working until the request is done and checked" rule, or raise effort.
+- Never place user text inside a tool result; deliver it as a user turn, or the model may
+  treat it as untrusted injected content.
 
 **Tier calibration**:
 - T1: Describe tools and goals. Model plans execution.

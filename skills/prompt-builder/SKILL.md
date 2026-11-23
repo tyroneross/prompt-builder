@@ -3,7 +3,7 @@ name: prompt-builder
 description: Use to create, rewrite, score, or A/B compare prompts calibrated to model tier (frontier/mid/small) and deployment (RAG, agent, eval judge). Triggers on "optimize this prompt", "system prompt". Callable by other agents.
 ---
 
-# Prompt Optimization Engine v3.1
+# Prompt Optimization Engine v3.3
 
 Transform input prompts into production-grade prompts calibrated for the target model tier
 and deployment context. Preserve original intent. Maximize accuracy and reliability.
@@ -22,6 +22,7 @@ and by other agents/tools (via the caller contract).
 | Need detailed tier calibration tables | `references/tier-calibration.md` |
 | Need type-specific optimization rules | `references/type-rules.md` |
 | Scoring, comparing, or iterating on prompts | `references/scoring.md` |
+| Caller names a target model, or you name a vendor control (effort, schema, sampling) | `references/current-models.md` |
 
 For most interactive requests, the core process below is sufficient. Reference files add depth
 for specialized deployments, iteration workflows, and programmatic integration.
@@ -86,21 +87,27 @@ that wraps production infra in consumer UX → hybrid.
 
 Three parameters govern optimization. Read from caller input; infer if absent.
 
-**MODEL_TIER** — capability of the model that will *execute* the optimized prompt:
-- **T1**: Frontier (Opus, GPT-4o+, Gemini Ultra) — handles abstraction, minimal scaffolding
-- **T2**: Mid-tier (Sonnet, GPT-4o-mini, Gemini Flash) — needs structured guidance
-- **T3**: Small/Fast (Haiku, GPT-3.5, local <13B) — needs rigid pipeline, explicit examples
-- Default: T2
+**MODEL_TIER**: capability of the model that will *execute* the optimized prompt.
+Tiers are capability classes; example models live only in `references/current-models.md`
+(dated), so this file never goes stale when vendors ship new models.
+- **T1**: Frontier. Handles abstraction, self-routes, long-horizon agentic work. Minimal scaffolding.
+- **T2**: Mid-tier. Reliable with structured guidance; balances cost and speed.
+- **T3**: Small/fast. High-volume classification, extraction, routing; or a local model
+  under ~10B. Needs a rigid pipeline and explicit examples.
+- Default: T2. If the caller gives `target_model`, map it to a tier with `current-models.md`.
 
-**REASONING_MODE** — is the target a reasoning-native model (or a hybrid in extended-thinking mode)?
-- **reasoning**: o3/o4, GPT-5, Claude extended-thinking, DeepSeek-R1 class — CoT is
-  internalized; the model plans internally. This changes technique selection (Step 4):
-  suppress chain-of-thought and few-shot; control depth via the reasoning-effort /
-  thinking-budget parameter instead.
-- **standard**: everything else. CoT and few-shot are prompt-time levers.
-- Default: standard. Infer `reasoning` when the caller names a reasoning model or sets a
-  thinking/reasoning-effort parameter. REASONING_MODE is orthogonal to MODEL_TIER — a
-  T1-capable model can run in either mode.
+**REASONING_MODE**: does the target think before answering (adaptive/always-on thinking,
+or a reasoning-effort setting above `none`)?
+- **reasoning**: the model plans internally. This changes technique selection (Step 4):
+  suppress written chain-of-thought, keep examples lean, and control depth with the
+  vendor's effort parameter instead of prompt scaffolding.
+- **standard**: thinking is off, or the model has no reasoning mode (most small local
+  models). CoT and few-shot are prompt-time levers.
+- Default: standard when the target is unknown. Infer `reasoning` when the caller names a
+  current hosted model (as of 2026-11 the current Anthropic and Google models think by
+  default and every current OpenAI model is a reasoning model; see `current-models.md`) or sets a thinking/effort parameter.
+  REASONING_MODE is orthogonal to MODEL_TIER: a T3 hosted model can reason, and a T1 model
+  can run with thinking off.
 
 **DEPLOYMENT** — where the optimized prompt runs:
 - **interactive**: Human-facing chat (Claude.ai, ChatGPT, etc.)
@@ -113,6 +120,9 @@ Three parameters govern optimization. Read from caller input; infer if absent.
 - Default: interactive
 
 State inferences explicitly: `Inferred MODEL_TIER: T2, REASONING_MODE: standard, DEPLOYMENT: interactive. Correct me if wrong.`
+
+When `target_model` names a vendor model, read `references/current-models.md` before Step 2.5:
+its depth, structured-output, sampling and prefill rules feed `RISK_NOTES`.
 
 If `DEPLOYMENT ≠ interactive`, read `references/deployment-modules.md` for that module's
 specific requirements before proceeding.
@@ -177,9 +187,15 @@ stage needs JSON.
 **Structured output = constrained decoding by default**: When output must conform to a schema,
 prefer *constrained decoding* over prompt-only JSON. Prompt-only adherence runs ~82-92%;
 grammar/schema-constrained decoding exceeds 99%. Recommend, in order:
-1. **API-level** — OpenAI `response_format: json_schema` (strict), Anthropic tool-use, Pydantic/Zod.
+1. **API-level**: the vendor's JSON-schema output mode or strict tool schemas (exact
+   parameter names and schema limits per vendor in `references/current-models.md` §3), or Pydantic/Zod wrappers.
 2. **Grammar-constrained** — GBNF (llama.cpp), Outlines, XGrammar — for local/open-weight samplers.
 3. **Prompt-schema (FALLBACK only)** — when the runtime lacks constrained decoding: describe fields, add "Return ONLY valid JSON. No preamble, no fences."
+
+Do not rely on a prefilled assistant turn to force format or skip preambles: current Claude
+models reject prefill with a 400 error. Use structured outputs, or a direct instruction
+("Respond directly without preamble"). Source: Anthropic prompting best practices
+(https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
 
 With constrained decoding (1-2), the prompt *describes* fields but need not restate "return
 only JSON" — the sampler/API rejects non-conforming output. Surface the chosen mechanism and
@@ -191,6 +207,11 @@ residual adherence risk in `RISK_NOTES`.
 
 Build using the **6-Part Stack**. For detailed tier calibration per part,
 see `references/tier-calibration.md`. Summary below.
+
+**Layout (all tiers):** static parts (role, constraints, tool definitions, examples) first,
+per-request content last, so prompt caches hit; with long documents (20k+ tokens) put the
+documents above the task and ask the question at the end. Vendor caching details:
+`references/current-models.md` §5.
 
 #### PART 1: ROLE
 - T1: Concise (1-2 sentences). Trust model to derive expertise.
@@ -209,6 +230,10 @@ see `references/tier-calibration.md`. Summary below.
 - T1: 3-5 high-impact. Model generalizes.
 - T2: 5-8 with domain edge cases.
 - T3: Exhaustive. Every rule is "If X, then Y." Every constraint testable.
+- All tiers: give non-obvious constraints a one-clause reason ("...because the output is
+  read aloud"); current models generalize from the reason. On T1/T2 state rules plainly;
+  shouted emphasis ("CRITICAL: you MUST") makes current models over-trigger. Source:
+  https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
 
 **Universal constraints** (always apply by type):
 - Transformational: "Do not add information not present in the source."
@@ -256,18 +281,21 @@ Technique selection depends on BOTH capability tier AND `REASONING_MODE` (Step 0
 Resolve `REASONING_MODE` first — it *suppresses* techniques the tier table would add.
 
 **Reasoning-native override (`REASONING_MODE = reasoning` — apply BEFORE the tier table).**
-On o3/o4, GPT-5, Claude extended-thinking, DeepSeek-R1 class:
-- **SUPPRESS chain-of-thought.** CoT is internalized; explicit "think step by step" is
-  redundant and adds latency/token overhead. CoT was established *for non-reasoning models*
-  [Wei 2201.11903]; OpenAI's reasoning best-practices (T1 ✅) direct these prompts be
-  written WITHOUT it.
-- **SUPPRESS few-shot by default.** Examples often DEGRADE reasoning models. OpenAI's
-  guidance is "write prompts without examples first"; add one only if zero-shot fails on a
-  specific output format. Prefer a crisp spec + one schema over worked examples.
-- **Control depth via the reasoning-effort / thinking-budget parameter, not the prompt.**
-  Emit a `RISK_NOTE` naming the knob (OpenAI `reasoning_effort: low|medium|high`; Anthropic
-  `thinking.budget_tokens`) with a setting matched to task depth. Do not simulate reasoning
-  depth with prompt scaffolding.
+On any model that thinks before answering:
+- **SUPPRESS written chain-of-thought.** Reasoning is internal; "think step by step" is
+  redundant and adds latency. Prefer a general instruction ("think thoroughly about X")
+  over a hand-written step plan. Never ask the model to write its reasoning in the visible
+  response: current Claude models can refuse that (`reasoning_extraction`). Sources:
+  OpenAI reasoning best practices (https://developers.openai.com/api/docs/guides/reasoning-best-practices),
+  Anthropic prompting best practices (https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).
+- **Keep examples lean, not banned.** Start without examples; add them only when they
+  encode a format or method requirement, and make them match the instructions exactly.
+  Vendor defaults differ (Anthropic: multishot works with thinking; OpenAI: zero-shot
+  first; Google: recommends examples). Use the target vendor's row in `current-models.md` §6.
+- **Control depth with the effort parameter, not the prompt.** Emit a `RISK_NOTE` naming
+  the vendor's effort control and a starting level (`current-models.md` §2). Manual
+  thinking budgets are removed on current Claude models. Prompt text cannot switch thinking
+  off; a lower effort level can.
 - Keep: role, task, constraints, output contract, refusal conditions, RAG grounding.
 
 | Enhancement | T1 (standard) | T2 | T3 |
@@ -279,7 +307,7 @@ On o3/o4, GPT-5, Claude extended-thinking, DeepSeek-R1 class:
 | Scoring anchors | For eval/reranker | Required with 3-point scale | Required with 5-point + examples |
 | State tracking | For agent tasks | Required + state schema | Required + state machine |
 
-**Small-model CoT guard (T3, ~<7-10B).** CoT is *harmful* here, not merely unhelpful —
+**Small-model CoT guard (T3 local, ~<7-10B, no reasoning mode).** CoT is *harmful* here, not merely unhelpful —
 small models emit fluent-but-wrong reasoning traces whose errors the final answer inherits
 (⚠️ T3 / preprint magnitude — directionally consistent across reports, not a single
 peer-reviewed benchmark). Do NOT add CoT. Instead:
@@ -308,7 +336,8 @@ tools/sources exist. See the technique-gating matrix in `references/tier-calibra
 | Token-efficient | No redundancy after correctness confirmed |
 
 **Tier-specific validation behavior:**
-- T1/T2: Model runs self-check internally before output.
+- T1/T2: Model runs self-check internally before output. Name the check ("verify against
+  [criteria] before finishing"); drop it if evals show the target over-verifies.
 - T3: Self-check is for the deploying engineer to verify at design time,
   not for the model to execute at runtime. Omit self-check from T3 prompts.
 
@@ -371,7 +400,7 @@ follow `references/caller-contract.md` strictly.
 3. **OPTIMIZED_PROMPT**: copy-ready block in consumer-appropriate format (see table below)
 4. **ASSUMPTIONS**: `[ASSUMED: ...]` tags the caller should review (or empty)
 5. **RISK_NOTES**: limitations the caller must surface (or empty)
-6. **TEMPERATURE_HINT**: suggested runtime temperature (single line, e.g. `0.1` for data tasks, `0.3` for general, `0.7` for creative)
+6. **TEMPERATURE_HINT**: suggested runtime temperature (single line, e.g. `0.1` for data tasks, `0.3` for general, `0.7` for creative). Many current hosted models reject or ignore sampling parameters; when the target is one, still emit the number and add a `RISK_NOTE` to omit it (`current-models.md` §4)
 7. **KEY_CHANGES**: bullets (only when iterating from a prior version)
 8. **REGRESSION_NOTES**: if any dim dropped ≥2 (only when iterating)
 
@@ -399,8 +428,8 @@ Surface these honestly in `RISK_NOTES` when relevant:
 - Over-compression can increase ambiguity — stop compressing when correctness is at risk.
 - Simplify for weaker models instead of forcing full complexity through.
 - Heavy self-checking inside T3 prompts degrades output; push validation to external tooling.
-- On reasoning-native models, prompt scaffolding (CoT, few-shot) is not the depth lever —
-  the reasoning-effort / thinking-budget parameter is. Note it; you cannot set it from the prompt.
+- On reasoning-native models, prompt scaffolding (CoT, few-shot) is not the depth lever;
+  the vendor's effort parameter is. Note it; you cannot set it from the prompt.
 - The prompt is not the *reliability* lever (P7). Reliability failures (false success, no
   follow-through, unsafe action) route to harness verify/guardrails, not prompt tuning.
 
@@ -415,6 +444,7 @@ Surface these honestly in `RISK_NOTES` when relevant:
 | `references/tier-calibration.md` | Detailed T1/T2/T3 tables for each part of the 6-Part Stack |
 | `references/type-rules.md` | Rules A-H for each classified function type |
 | `references/scoring.md` | Quality rubric, iteration contracts, version tracking, A/B protocol |
+| `references/current-models.md` | Dated (as of 2026-11-23): example models per tier and vendor API controls. The only file that names models. |
 
 ## Examples
 
@@ -428,6 +458,13 @@ Worked examples (read when a user asks for a prompt matching one of these shapes
 
 ## Changelog
 
+- v3.3 (2026-11-23): Current-model refresh. Tiers described by capability; example models
+  and vendor parameters moved to one dated file (`references/current-models.md`). Depth
+  control moves from thinking budgets to effort parameters. Few-shot under reasoning mode
+  changed from "suppress" to "lean, vendor-specific". New guidance: no prefill, no visible
+  reasoning requests, sampling parameters rejected/ignored on current hosted models,
+  static-first layout for caching, long documents before the query, constraint rationale
+  over shouted emphasis. Optional `target_model` caller input. Sources cited inline.
 - v3.2 — Reasoning-native model support (2025-2026 shift). New `REASONING_MODE` parameter +
   Step 4 override: suppress CoT + few-shot, control depth via reasoning-effort / thinking-budget.
   T3 CoT-harm guard → least-to-most or escalate. Structured output = constrained-decoding by

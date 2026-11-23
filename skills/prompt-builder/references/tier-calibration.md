@@ -7,18 +7,20 @@ Use when the summary in SKILL.md needs more specificity.
 
 ## Model Tier Definitions
 
-| Tier | Models | Capability Profile |
-|------|--------|--------------------|
-| T1 | Opus, GPT-4o+, Gemini Ultra, o3/o4 | Handles abstraction. Routes internally. Follows implicit constraints. Minimal scaffolding needed. |
-| T2 | Sonnet, GPT-4o-mini, Gemini Flash | Follows structured guidance reliably. Needs explicit constraints. Selective CoT helps. May drop rules under long context. |
-| T3 | Haiku, GPT-3.5, local <13B | Needs rigid sequential pipeline. Cannot reliably self-route. Fails on multi-axis conditional logic. Requires explicit examples for every non-trivial pattern. |
+| Tier | Capability Profile |
+|------|--------------------|
+| T1 | Frontier. Handles abstraction. Routes internally. Follows implicit constraints. Sustains long-horizon agentic work. Minimal scaffolding needed. |
+| T2 | Mid. Follows structured guidance reliably. Needs explicit constraints. May drop rules under long context or long agent prompts. |
+| T3 | Small/fast hosted model, or local model under ~10B. Needs rigid sequential pipeline. Cannot reliably self-route. Fails on multi-axis conditional logic. Requires explicit examples for every non-trivial pattern. |
 
-**Orthogonal axis — `REASONING_MODE`** (Step 0). Reasoning-native models (o3/o4, GPT-5,
-Claude extended-thinking, DeepSeek-R1) sit at the T1 capability tier but change *technique
-selection*, not calibration depth: on them, suppress chain-of-thought and few-shot and
-control depth via the reasoning-effort / thinking-budget parameter (see the CoT calibration
-and technique-gating tables below). A T1-capable model in `standard` mode still uses the
-T1 columns in this file normally.
+Example models per tier: `current-models.md` §1 (dated; the only place models are named).
+
+**Orthogonal axis: `REASONING_MODE`** (Step 0). Any tier can reason: as of 2026-11 the
+current hosted models at T1, T2 and T3 think before answering by default. Reasoning mode
+changes *technique selection*, not calibration depth: suppress written chain-of-thought,
+keep examples lean and vendor-specific, and control depth with the vendor's effort
+parameter (`current-models.md` §2). A model running with thinking off uses the `standard`
+rows below.
 
 ---
 
@@ -241,10 +243,10 @@ This is wrong because: findings must be an array of objects, not a string.
 
 | Tier / Mode | Use CoT? | Reasoning |
 |------|----------|-----------|
-| **Reasoning-native** (o3/o4, GPT-5, Claude extended-thinking, DeepSeek-R1) | **No — suppress** | CoT is internalized; explicit CoT is redundant and adds latency. Also suppress few-shot (often degrades). Control depth via the reasoning-effort / thinking-budget parameter, not the prompt. OpenAI reasoning best-practices T1 ✅; CoT was established for *non-reasoning* models [Wei 2201.11903]. <3% accuracy gain, 20-80% time overhead [Meincke/Mollick 2025]. |
-| T1 (non-reasoning: Opus, GPT-4o) | Only for multi-step analytical tasks | Zero-shot "Think step by step" is sufficient. |
-| T2 | If multi-step reasoning needed | Short worked example (4-6 steps max). |
-| **T3 (~<7-10B)** | **Never — CoT is HARMFUL here** | Not merely unhelpful: small models emit fluent-but-wrong reasoning traces whose errors the final answer inherits (⚠️ T3 / preprint magnitude — directionally consistent across reports, not a single peer-reviewed benchmark). Replace with least-to-most decomposition in TASK, or escalate to a larger model [IEOM 2024]. |
+| **Reasoning mode** (any tier, thinking on) | **No: suppress written CoT** | Reasoning is internal; explicit CoT is redundant and adds latency. Prefer "think thoroughly" over a prescribed step plan. Never request visible reasoning: current Claude models can refuse it (`reasoning_extraction`). Control depth with the effort parameter (`current-models.md` §2). Sources: https://developers.openai.com/api/docs/guides/reasoning-best-practices , https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices . CoT was established for *non-reasoning* models [Wei 2201.11903]. <3% accuracy gain, 20-80% time overhead [Meincke/Mollick 2025]. |
+| T1 (standard: thinking off) | Only for multi-step analytical tasks | Ask it to reason before answering and put the answer in `<answer>` tags so it can be extracted (Anthropic's manual-CoT fallback when thinking is off). |
+| T2 (standard) | If multi-step reasoning needed | Short worked example (4-6 steps max). |
+| **T3 local (~<7-10B, no reasoning mode)** | **Never — CoT is HARMFUL here** | Not merely unhelpful: small models emit fluent-but-wrong reasoning traces whose errors the final answer inherits (⚠️ T3 / preprint magnitude — directionally consistent across reports, not a single peer-reviewed benchmark). Replace with least-to-most decomposition in TASK, or escalate to a larger model [IEOM 2024]. |
 
 Research context: Optimal CoT length scales inversely with model capability.
 14 steps for 1.5B models, 4 steps for 72B models [Qwen/Hendrycks 2025].
@@ -270,5 +272,7 @@ tier-agnostic where tools / sources exist.
 | RAG grounding | Tier-agnostic where sources exist | Always applies for grounded / RAG types (P3 universal constraint). |
 
 Source overview: The Prompt Report survey [arXiv 2406.06608] catalogs these techniques;
-the gating above encodes the 2025-2026 shift that reasoning-native models make CoT/few-shot
-redundant-to-harmful rather than default-beneficial.
+the gating above encodes the 2025-2026 shift that reasoning-native models make written CoT
+redundant rather than default-beneficial. Few-shot is not gated off under reasoning mode:
+as of 2026-11 Anthropic says multishot examples work with thinking, OpenAI says start
+zero-shot, and Google recommends examples (`current-models.md` §6).

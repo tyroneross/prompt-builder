@@ -11,7 +11,7 @@ raw_prompt: "Score these passages for relevance to the query."
 model_tier: T3
 deployment: rag_pipeline
 stage: reranker
-target_model: claude-haiku-3.5
+# target_model: any T3 small/fast model (examples: references/current-models.md)
 format_preference: markdown     # targeting generic API caller, not Claude system prompt
 output_contract: json
 ```

@@ -32,6 +32,8 @@ Agents invoke the skill directly using labeled key/value inputs. The skill detec
 |-------|------|---------|-------|
 | `raw_prompt` | string | **required** | Prompt text or a file path to read |
 | `model_tier` | `T1` \| `T2` \| `T3` | `T2` | T1 = frontier, T2 = mid, T3 = small/fast |
+| `target_model` | string | none | Optional vendor model ID; infers tier and reasoning mode, and names vendor controls in `RISK_NOTES` (see `references/current-models.md`) |
+| `reasoning_mode` | `reasoning` \| `standard` | `standard` | Does the target think before answering? Inferred `reasoning` for current hosted models |
 | `deployment` | `interactive` \| `backend` \| `rag_pipeline` \| `agent` \| `plugin` \| `eval_judge` \| `personal_mobile` | `interactive` | Where the optimized prompt runs |
 | `output_consumer` | `human` \| `llm` \| `api` \| `pipeline_stage` | inferred from deployment | Who reads the prompt's output |
 | `risk_level` | `low` \| `medium` \| `high` | `medium` | Raises thresholds and guardrails at `high` |

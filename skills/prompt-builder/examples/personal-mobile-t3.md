@@ -8,7 +8,7 @@ Find ice skating places
 ## Caller inputs
 ```
 raw_prompt: "Find ice skating places"
-model_tier: T3                   # on-device small model (e.g. Apple Intelligence / Gemini Nano class)
+model_tier: T3                   # on-device small local model
 deployment: personal_mobile
 format_preference: plain_text    # voice-friendly, iOS Notes compatible
 user_context:

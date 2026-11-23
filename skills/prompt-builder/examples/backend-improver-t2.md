@@ -1,4 +1,4 @@
-# Example: backend @ T2 — Prompt improver layer before GPT-4o-mini
+# Example: backend @ T2 — Prompt improver layer before a mid-tier model
 
 ## Raw input
 ```
@@ -10,7 +10,7 @@ You are a helpful assistant. Help me understand my data.
 raw_prompt: "You are a helpful assistant. Help me understand my data."
 model_tier: T2
 deployment: backend              # prompt-improvement layer; output IS the new prompt
-downstream_target_model: gpt-4o-mini
+downstream_target_model: any T2 hosted model   # examples: references/current-models.md
 downstream_task_domain: "supply chain cost analysis"
 format_preference: markdown
 special_rule: "backend deployment — output the improved prompt only, no meta-commentary, no explanations to the end caller. The improved prompt will be sent verbatim to the downstream model."
@@ -121,7 +121,7 @@ Keep the whole response under 400 words unless the user asks for depth.
 ASSUMPTIONS:
 - [ASSUMED: "my data" in a supply chain context most commonly refers to spend, lead time, or inventory data at PO/SKU/lane granularity. If the deployment knows otherwise, override the CONTEXT block.]
 - [ASSUMED: The downstream user is non-technical (operations manager), not a data scientist. This drives the "define terms on first use" rule.]
-- [ASSUMED: GPT-4o-mini handles ~400 word Markdown responses reliably; the length ceiling is set to that class of model's sweet spot.]
+- [ASSUMED: A T2 model handles ~400 word Markdown responses reliably; the length ceiling is set to that class of model's sweet spot.]
 - [ASSUMED: One worked example is enough for a T2 target model. Two would be appropriate for T3.]
 
 RISK_NOTES:

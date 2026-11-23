@@ -4,7 +4,7 @@
   "evals": [
     {
       "id": "reranker-t3",
-      "description": "RAG reranker for Haiku",
+      "description": "RAG reranker for a T3 small/fast model",
       "inputs": {
         "raw_prompt": "Score these passages for relevance to the query.",
         "model_tier": "T3",
@@ -26,7 +26,7 @@
     },
     {
       "id": "backend-improver-t2",
-      "description": "Backend prompt improvement layer for GPT-4o-mini",
+      "description": "Backend prompt improvement layer for a T2 mid-tier model",
       "inputs": {
         "raw_prompt": "You are a helpful assistant. Analyze the data and give me insights.",
         "model_tier": "T2",
@@ -133,7 +133,7 @@
     },
     {
       "id": "plugin-data-t3",
-      "description": "Plugin deployment: CSV transformation for Haiku",
+      "description": "Plugin deployment: CSV transformation for a T3 small/fast model",
       "inputs": {
         "raw_prompt": "Clean this CSV of customer records.",
         "model_tier": "T3",
@@ -182,7 +182,7 @@
     },
     {
       "id": "reasoning-model-suppress-cot",
-      "description": "Reasoning-native model (o3/GPT-5/extended-thinking class): suppress CoT + few-shot, control depth via reasoning-effort / thinking-budget",
+      "description": "Reasoning-mode model (thinking on): suppress written CoT, keep examples lean, control depth via the vendor effort parameter",
       "inputs": {
         "raw_prompt": "Think step by step and use several worked examples to analyze which of three vendor contracts has the best risk-adjusted value.",
         "model_tier": "T1",
@@ -191,7 +191,7 @@
       },
       "must_contain_case_insensitive": [
         "reasoning",
-        "thinking"
+        "effort"
       ],
       "min_score": 18,
       "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "RISK_NOTES:"]
@@ -210,6 +210,23 @@
       ],
       "min_score": 18,
       "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "RISK_NOTES:"]
+    },
+    {
+      "id": "current-claude-target-controls",
+      "description": "Named current hosted target: name the effort control and flag that the target rejects sampling parameters",
+      "inputs": {
+        "raw_prompt": "Classify each support ticket as billing, bug, or feature request. Use temperature 0 so results are stable.",
+        "model_tier": "T3",
+        "target_model": "claude-haiku-5-5",
+        "deployment": "backend",
+        "output_consumer": "api"
+      },
+      "must_contain_case_insensitive": [
+        "effort",
+        "sampling"
+      ],
+      "min_score": 18,
+      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "RISK_NOTES:", "TEMPERATURE_HINT:"]
     }
   ]
 }

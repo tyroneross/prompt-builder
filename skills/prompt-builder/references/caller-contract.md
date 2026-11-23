@@ -31,7 +31,8 @@ Missing fields fall back to defaults.
 |-------|------|---------|---------|
 | `raw_prompt` | string | **required** | The prompt to optimize. Can be a file path; if so, read the file. |
 | `model_tier` | `T1` \| `T2` \| `T3` | `T2` | Capability of the model that will execute the optimized prompt. |
-| `reasoning_mode` | `reasoning` \| `standard` | `standard` | Is the target a reasoning-native model (o3/o4, GPT-5, Claude extended-thinking, DeepSeek-R1)? When `reasoning`, Step 4 suppresses CoT + few-shot and recommends controlling depth via the reasoning-effort / thinking-budget parameter. |
+| `target_model` | string | none | Optional vendor model ID that will run the prompt (e.g. a value from `current-models.md` §1). Used to infer `model_tier` and `reasoning_mode` and to name vendor controls in `RISK_NOTES`. Explicit `model_tier` / `reasoning_mode` win over inference. |
+| `reasoning_mode` | `reasoning` \| `standard` | `standard` (inferred `reasoning` when `target_model` is a current hosted model) | Does the target think before answering? When `reasoning`, Step 4 suppresses written CoT, keeps examples lean, and recommends controlling depth with the vendor's effort parameter. |
 | `deployment` | `interactive` \| `backend` \| `rag_pipeline` \| `agent` \| `plugin` \| `eval_judge` \| `personal_mobile` | `interactive` | Where the optimized prompt runs. |
 | `output_consumer` | `human` \| `llm` \| `api` \| `pipeline_stage` | inferred from deployment | Who/what reads the output of the optimized prompt. |
 | `risk_level` | `low` \| `medium` \| `high` | `medium` | How costly a bad output is. Raises scoring thresholds and enhancements when `high`. |
@@ -41,7 +42,7 @@ Missing fields fall back to defaults.
 | `source_material` | string | none | Grounding material for RAG/data tasks. Can be a file path. |
 | `mode` | `personal` \| `production` \| `hybrid` | inferred from deployment | Operating mode override. |
 | `skip_scoring` | boolean | `false` | If true, return optimized prompt only (no score block). Used for rapid drafts. |
-| `target_api_supports_structured_outputs` | boolean | `false` | If true, the runtime supports constrained decoding (OpenAI `json_schema` strict, Anthropic tool-use, Pydantic/Zod, or GBNF). The prompt then describes fields but omits inline "return only JSON" (prompt-schema is the fallback only when this is false). See Step 2.5. |
+| `target_api_supports_structured_outputs` | boolean | `false` | If true, the runtime supports constrained decoding (a vendor JSON-schema output mode or strict tool schemas, see `current-models.md` §3; Pydantic/Zod; or GBNF). The prompt then describes fields but omits inline "return only JSON" (prompt-schema is the fallback only when this is false). See Step 2.5. |
 
 ---
 
@@ -70,7 +71,8 @@ RISK_NOTES:
 (or "none")
 
 TEMPERATURE_HINT: {number}
-(single line: 0.0 for data extraction, 0.1 for RAG/data pipelines, 0.3 for general, 0.5-0.7 for creative, 0.7+ for brainstorming)
+(single line: 0.0 for data extraction, 0.1 for RAG/data pipelines, 0.3 for general, 0.5-0.7 for creative, 0.7+ for brainstorming.
+Always a number. If the target rejects or ignores sampling parameters (`current-models.md` §4), say so in RISK_NOTES.)
 
 KEY_CHANGES:
 - Bullet describing what changed from prior version

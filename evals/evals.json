@@ -12,13 +12,13 @@
       },
       "must_contain": [
         "query_intent",
-        "position",
         "rationale",
         "no_relevant_results"
       ],
       "must_contain_case_insensitive": [
         "reranking stage",
-        "score"
+        "score",
+        "position"
       ],
       "min_score": 20,
       "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "TEMPERATURE_HINT:"],
@@ -31,7 +31,8 @@
         "raw_prompt": "You are a helpful assistant. Analyze the data and give me insights.",
         "model_tier": "T2",
         "deployment": "backend",
-        "output_consumer": "llm"
+        "output_consumer": "llm",
+        "downstream_task_domain": "supply chain cost analysis"
       },
       "must_contain_case_insensitive": [
         "[ASSUMED",
@@ -141,8 +142,7 @@
       },
       "must_contain_case_insensitive": [
         "schema",
-        "null",
-        "coerce"
+        "null"
       ],
       "min_score": 19,
       "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:"]

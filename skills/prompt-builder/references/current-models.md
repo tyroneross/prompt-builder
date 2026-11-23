@@ -16,9 +16,9 @@ Tiers are defined by capability in `tier-calibration.md`. These are examples onl
 
 | Tier | Capability (summary) | Anthropic | OpenAI | Google |
 |------|----------------------|-----------|--------|--------|
-| T1 | Frontier: abstraction, self-routing, long-horizon agentic work | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | GPT-6.2 Astra (`gpt-6.2-astra`) | Gemini 4 Carbon (`gemini-4-carbon`), Gemini 3.1 Pro (`gemini-3.1-pro-preview`) |
-| T2 | Mid: reliable with structured guidance, cost/speed balance | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | GPT-6.2 Sol (`gpt-6.2-sol`) | Gemini 3.8 Flash (`gemini-3.8-flash`) [UNVERIFIED tier placement] |
-| T3 | Small/fast: high-volume classification, extraction, routing; or local/on-device | Claude Haiku 5.5 (`claude-haiku-5-5`) | GPT-6.1 Terra (`gpt-6.1-terra`), GPT-6 Luna (`gpt-6-luna`) | Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) |
+| T1 | Frontier: abstraction, self-routing, long-horizon agentic work | Claude Fable 5.2 (`claude-fable-5-2`), Claude Opus 5.5 (`claude-opus-5-5`) | GPT-6.2 Astra (`gpt-6.2-astra`), GPT-6.2 Sol (`gpt-6.2-sol`) | Gemini 4 Carbon (`gemini-4-carbon`), Gemini 3.1 Pro (`gemini-3.1-pro-preview`) |
+| T2 | Mid: reliable with structured guidance, cost/speed balance | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | GPT-6.1 Terra (`gpt-6.1-terra`) | Gemini 3.8 Flash (`gemini-3.8-flash`) [UNVERIFIED tier placement] |
+| T3 | Small/fast: high-volume classification, extraction, routing; or local/on-device | Claude Haiku 5.5 (`claude-haiku-5-5`) | GPT-6 Luna (`gpt-6-luna`) | Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) |
 | T3 (local) | Open-weight models under ~10B parameters, no native reasoning mode | n/a | n/a | n/a |
 
 Notes:
@@ -32,8 +32,12 @@ Notes:
   https://aistudio.google.com/docs/thinking .
 - Gemini 4 Neon, Argon and Hydrogen are not tiered here: the Gemini models page does not
   assign them a Pro/Flash tier. [UNVERIFIED]
-- OpenAI places Terra and Luna in its small/fast row; Terra is described as fast and
-  efficient, Luna as built for focused, high-volume tasks. https://developers.openai.com/api/docs/models
+- OpenAI's models page does not use these tier names. It calls Astra the flagship, Sol
+  the lower-cost option for complex work, Terra fast and efficient, and Luna built for
+  focused, high-volume tasks (https://developers.openai.com/api/docs/models ,
+  https://developers.openai.com/api/docs/guides/prompt-guidance). The OpenAI placements
+  above follow the owner's routing lanes (Sol beside Opus, Terra beside Sonnet, Luna beside
+  Haiku). [INFERRED tier placement]
 - A small hosted reasoning model (T3 row) is not the same as a small local model. The T3
   chain-of-thought guard in `tier-calibration.md` targets the local row; hosted T3 models
   take depth from their effort control instead.
@@ -44,7 +48,7 @@ If the build-loop plugin is installed, its `references/model-taxonomy.json` is t
 source of truth for which model fills which role. Resolve with
 `python3 <build-loop>/scripts/model_index.py resolve --tier <T0..T5>`. Do not copy its rows
 here. Its 7-rung ladder maps onto this skill's three tiers as follows [INFERRED mapping,
-2026-11-23]: ladder T0-T2 -> prompt-builder T1; ladder T3 -> T2; ladder T4-T5 -> T3.
+2026-11-23]: ladder T0-T1 -> prompt-builder T1; ladder T2-T3 -> T2; ladder T4-T5 -> T3.
 Hosts without build-loop use the table above.
 
 ---

@@ -15,7 +15,8 @@ prompt-builder/
 │   │   ├── tier-calibration.md         # T1/T2/T3 tables per 6-Part
 │   │   ├── type-rules.md               # Rules A–H per function type
 │   │   ├── scoring.md                  # 5-dim rubric, iteration, regression rules
-│   │   └── current-models.md           # DATED: example models + vendor API controls. The only file that names models.
+│   │   ├── current-models.md           # DATED: example models + vendor API controls. The only file that names models.
+│   │   └── brief-mode.md               # Light path for one-off agent/subagent briefs (# BRIEF: v1 header).
 │   └── examples/                        # Worked examples. Add one per new deployment type.
 ├── commands/                            # Thin slash-command wrappers (/prompt-builder:*)
 ├── evals/

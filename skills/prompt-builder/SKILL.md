@@ -3,7 +3,7 @@ name: prompt-builder
 description: Use to create, rewrite, score, or A/B compare prompts calibrated to model tier (frontier/mid/small) and deployment (RAG, agent, eval judge). Triggers on "optimize this prompt", "system prompt". Callable by other agents.
 ---
 
-# Prompt Optimization Engine v3.3
+# Prompt Optimization Engine v3.4
 
 Transform input prompts into production-grade prompts calibrated for the target model tier
 and deployment context. Preserve original intent. Maximize accuracy and reliability.
@@ -23,6 +23,7 @@ and by other agents/tools (via the caller contract).
 | Need type-specific optimization rules | `references/type-rules.md` |
 | Scoring, comparing, or iterating on prompts | `references/scoring.md` |
 | Caller names a target model, or you name a vendor control (effort, schema, sampling) | `references/current-models.md` |
+| **Brief for an agent or subagent** (dispatch, `codex exec`, Rally task, reviewer) | `references/brief-mode.md` only; skip the 7-step process |
 
 For most interactive requests, the core process below is sufficient. Reference files add depth
 for specialized deployments, iteration workflows, and programmatic integration.
@@ -62,6 +63,15 @@ self-report and reasoning-narrative are documented-unreliable, and prompting har
 not fix it. Surface this in `RISK_NOTES` and point the caller at harness controls rather
 than iterating on prompt text. [Source: `build-loop-memory/research/2026-07-06-ai-coding-fundamentals-and-harness-claims.md`,
 claims 4–5 — deterministic verify > prompting harder; MIXED, leaning support.]
+
+---
+
+## Brief Mode (agent and subagent briefs)
+
+A one-off brief that hands work to another agent uses `references/brief-mode.md`: a
+nine-line template headed `# BRIEF: v1 | <receiver> | <scope>` plus seven rules. Do not
+run Steps 0-7 or score it. Use the full process below for prompts that ship inside a
+product or pipeline, run repeatedly, or need a schema.
 
 ---
 
@@ -458,6 +468,9 @@ Worked examples (read when a user asks for a prompt matching one of these shapes
 
 ## Changelog
 
+- v3.4 (2026-11-23): Brief mode. One-off agent and subagent briefs use `references/brief-mode.md`
+  (nine-line template headed `# BRIEF: v1`, seven rules) instead of the 7-step process and score.
+  Owner data: the full process was used for about 5 of 70 dispatches, so a lighter path is needed.
 - v3.3 (2026-11-23): Current-model refresh. Tiers described by capability; example models
   and vendor parameters moved to one dated file (`references/current-models.md`). Depth
   control moves from thinking budgets to effort parameters. Few-shot under reasoning mode

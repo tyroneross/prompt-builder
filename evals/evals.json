@@ -21,7 +21,11 @@
         "position"
       ],
       "min_score": 20,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "TEMPERATURE_HINT:"],
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:",
+        "TEMPERATURE_HINT:"
+      ],
       "expected_type_substring": "Reranker"
     },
     {
@@ -42,7 +46,10 @@
         "Meta-commentary"
       ],
       "min_score": 19,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:"],
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:"
+      ],
       "expected_type_substring": "Instructional"
     },
     {
@@ -63,7 +70,11 @@
         "JSON schema"
       ],
       "min_score": 19,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "TEMPERATURE_HINT:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:",
+        "TEMPERATURE_HINT:"
+      ]
     },
     {
       "id": "agent-tooling-t2",
@@ -80,7 +91,10 @@
         "retry"
       ],
       "min_score": 20,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:"
+      ]
     },
     {
       "id": "eval-judge-t2",
@@ -97,7 +111,10 @@
         "independent"
       ],
       "min_score": 20,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:"
+      ]
     },
     {
       "id": "iteration-with-prior",
@@ -114,7 +131,12 @@
         "INFERRED"
       ],
       "min_score": 20,
-      "required_sections": ["CONFIG:", "DIAGNOSIS:", "OPTIMIZED_PROMPT:", "KEY_CHANGES:"]
+      "required_sections": [
+        "CONFIG:",
+        "DIAGNOSIS:",
+        "OPTIMIZED_PROMPT:",
+        "KEY_CHANGES:"
+      ]
     },
     {
       "id": "regression-detection",
@@ -130,7 +152,10 @@
         "REGRESSION",
         "dropped"
       ],
-      "required_sections": ["CONFIG:", "REGRESSION_NOTES:"]
+      "required_sections": [
+        "CONFIG:",
+        "REGRESSION_NOTES:"
+      ]
     },
     {
       "id": "plugin-data-t3",
@@ -145,7 +170,10 @@
         "null"
       ],
       "min_score": 19,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:"
+      ]
     },
     {
       "id": "tier-mismatch-detection",
@@ -162,7 +190,11 @@
         "think step by step"
       ],
       "min_score": 17,
-      "required_sections": ["CONFIG:", "DIAGNOSIS:", "RISK_NOTES:"]
+      "required_sections": [
+        "CONFIG:",
+        "DIAGNOSIS:",
+        "RISK_NOTES:"
+      ]
     },
     {
       "id": "hybrid-mode",
@@ -178,7 +210,10 @@
         "schema"
       ],
       "min_score": 19,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:"
+      ]
     },
     {
       "id": "reasoning-model-suppress-cot",
@@ -194,7 +229,11 @@
         "effort"
       ],
       "min_score": 18,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "RISK_NOTES:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:",
+        "RISK_NOTES:"
+      ]
     },
     {
       "id": "constrained-decoding-default",
@@ -209,7 +248,11 @@
         "schema"
       ],
       "min_score": 18,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "RISK_NOTES:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:",
+        "RISK_NOTES:"
+      ]
     },
     {
       "id": "current-claude-target-controls",
@@ -226,7 +269,31 @@
         "sampling"
       ],
       "min_score": 18,
-      "required_sections": ["CONFIG:", "OPTIMIZED_PROMPT:", "RISK_NOTES:", "TEMPERATURE_HINT:"]
+      "required_sections": [
+        "CONFIG:",
+        "OPTIMIZED_PROMPT:",
+        "RISK_NOTES:",
+        "TEMPERATURE_HINT:"
+      ]
+    },
+    {
+      "id": "brief-mode-subagent",
+      "description": "A one-off subagent brief uses brief mode: BRIEF header and the template lines, no 7-step CONFIG/score output",
+      "inputs": {
+        "raw_prompt": "Write a brief for a subagent: count how many design boards the Groundwork hub lists for the app Easy Terminal and how many have saved answers, then report.",
+        "deployment": "agent"
+      },
+      "must_contain": [
+        "# BRIEF: v1"
+      ],
+      "must_contain_case_insensitive": [
+        "done when",
+        "verify by"
+      ],
+      "must_not_contain": [
+        "TEMPERATURE_HINT:"
+      ],
+      "invocation": "brief"
     }
   ]
 }

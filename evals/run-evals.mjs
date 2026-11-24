@@ -49,7 +49,10 @@ function buildInvokingPrompt(caseObj) {
   const inputs = caseObj.inputs;
   const lines = [
     "Use the `prompt-builder:prompt-builder` skill (the plugin-scoped one; a user-level skill with the same short name may also exist).",
-    "Follow `references/caller-contract.md` — return the strict machine output (CONFIG / DIAGNOSIS / OPTIMIZED_PROMPT / ASSUMPTIONS / RISK_NOTES / TEMPERATURE_HINT / KEY_CHANGES / REGRESSION_NOTES).",
+    // Brief-mode cases ask for an agent brief, not the caller-contract output.
+    caseObj.invocation === "brief"
+      ? "This is a one-off brief for another agent. Return only the brief."
+      : "Follow `references/caller-contract.md` — return the strict machine output (CONFIG / DIAGNOSIS / OPTIMIZED_PROMPT / ASSUMPTIONS / RISK_NOTES / TEMPERATURE_HINT / KEY_CHANGES / REGRESSION_NOTES).",
     "",
     "Inputs:",
   ];
